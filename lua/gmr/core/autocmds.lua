@@ -151,7 +151,12 @@ vim.api.nvim_create_autocmd('BufWritePost', {
     ),
     desc = 'Get rid of message after writing a file',
     pattern = { '*' },
-    command = 'redrawstatus',
+    callback = function()
+        vim.cmd 'redraw'
+        vim.schedule(function()
+            vim.cmd 'redrawstatus'
+        end)
+    end,
 })
 
 vim.api.nvim_create_autocmd('FileType', {
