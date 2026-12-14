@@ -171,6 +171,9 @@ return {
                 },
                 exclude = {},
             },
+            experimental = {
+                git_async_load = true,
+            },
         }
     end,
 }
