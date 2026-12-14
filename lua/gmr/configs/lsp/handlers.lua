@@ -1,26 +1,67 @@
 local M = {}
 
+--- @return number?, number?
+local function active_window_size()
+    local running_niri = vim.env.NIRI_SOCKET ~= nil
+        or vim.env.XDG_CURRENT_DESKTOP == 'niri'
+        or vim.env.DESKTOP_SESSION == 'niri'
+
+    if running_niri then
+        local result = vim.system(
+            { 'niri', 'msg', '--json', 'focused-window' },
+            { text = true }
+        ):wait()
+
+        if result.code == 0 and result.stdout ~= '' then
+            local ok, window = pcall(vim.json.decode, result.stdout)
+            if ok and window ~= nil and window ~= vim.NIL then
+                local size = window.window_size
+                if type(size) ~= 'table' then
+                    local layout = window.layout
+                    if type(layout) == 'table' then
+                        size = layout.tile_size
+                    end
+                end
+                if type(size) == 'table' then
+                    return size[1], size[2]
+                end
+            end
+        end
+    end
+
+    local desktop_session = vim.env.DESKTOP_SESSION
+    local running_hyprland = desktop_session == 'hyprland'
+        or desktop_session == 'hyprland-uwsm'
+
+    if running_hyprland then
+        local result = vim.system(
+            { 'hyprctl', '-j', 'activewindow' },
+            { text = true }
+        )
+            :wait()
+
+        if result.code == 0 and result.stdout ~= '' then
+            local ok, window = pcall(vim.json.decode, result.stdout)
+            if
+                ok
+                and type(window) == 'table'
+                and type(window.size) == 'table'
+            then
+                return window.size[1], window.size[2]
+            end
+        end
+    end
+end
+
 --- @param err? lsp.ResponseError
 --- @param result any|lsp.Location[]|lsp.LocationLink[]
 --- @param context lsp.HandlerContext
 function M.go_to_definition(err, result, context)
     local split_cmd = 'vsplit'
-    local running_linux = vim.uv.os_uname().sysname == 'Linux'
-    local desktop_session = os.getenv 'DESKTOP_SESSION'
-    local running_hyprland = desktop_session == 'hyprland'
-        or desktop_session == 'hyprland-uwsm'
+    local width, height = active_window_size()
 
-    if running_linux and running_hyprland then
-        local output_hyprctl = vim.fn.system 'hyprctl -j activewindow'
-        --- @class HyprlandWindow
-        --- @field size number[]
-        local json = vim.json.decode(output_hyprctl)
-
-        local size_x, size_y = json.size[1], json.size[2]
-
-        if size_y > size_x then
-            split_cmd = 'split'
-        end
+    if width and height and height > width then
+        split_cmd = 'split'
     end
 
     if result == nil or vim.tbl_isempty(result) then
