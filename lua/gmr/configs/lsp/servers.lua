@@ -29,6 +29,7 @@ M.to_setup = {
     -- 'pylyzer',
     -- 'phpactor',
     'pyright',
+    'roc_ls',
     'ruff',
     'rust_analyzer',
     'templ',
