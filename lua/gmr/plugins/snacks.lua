@@ -127,6 +127,9 @@ return {
             picker = {
                 prompt = ' ',
                 ui_select = false,
+                sources = {
+                    files = { hidden = true },
+                },
                 formatters = {
                     file = {
                         filename_first = true,
