@@ -8,12 +8,14 @@ vim.api.nvim_create_user_command('CopyCurrentFilename', function()
 end, {})
 
 vim.api.nvim_create_user_command('DeleteAllBuffers', function()
-    local bufs = vim.api.nvim_list_bufs()
-    vim.cmd('bdelete ' .. table.concat(bufs, ' '))
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        vim.api.nvim_buf_delete(buf, {})
+    end
 end, {})
 
 vim.api.nvim_create_user_command('CopyRootName', function()
-    local root = vim.fn.fnamemodify(vim.fn.getcwd(), ':t')
+    local cwd = vim.uv.cwd()
+    local root = cwd and vim.fs.basename(cwd) or ''
     if root == '' then
         return
     end

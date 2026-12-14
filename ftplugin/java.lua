@@ -1,17 +1,32 @@
-local jdtls_path = vim.fn.expand '$MASON/packages/jdtls'
-local java_debug_path = vim.fn.expand '$MASON/packages/java-debug-adapter'
-local java_test_path = vim.fn.expand '$MASON/packages/java-test'
+local mason = vim.env.MASON or (vim.fn.stdpath 'data' .. '/mason')
+local jdtls_path = mason .. '/packages/jdtls'
+local java_debug_path = mason .. '/packages/java-debug-adapter'
+local java_test_path = mason .. '/packages/java-test'
 
-local equinox_launcher_path =
-    vim.fn.glob(jdtls_path .. '/plugins/org.eclipse.equinox.launcher_*.jar')
+local equinox_launcher_path = vim.fs.find(function(name)
+    return name:match '^org%.eclipse%.equinox%.launcher_.*%.jar$'
+end, {
+    path = jdtls_path .. '/plugins',
+    type = 'file',
+    follow = true,
+})[1] or ''
 
-local system = 'linux'
-if vim.fn.has 'win32' then
-    system = 'win'
-elseif vim.fn.has 'mac' then
-    system = 'mac'
+local sysname = vim.uv.os_uname().sysname
+local platform = 'linux'
+if sysname == 'Windows_NT' then
+    platform = 'win'
+elseif sysname == 'Darwin' then
+    platform = 'mac'
 end
-local config_path = vim.fn.glob(jdtls_path .. '/config_' .. system)
+local config_path = vim.fs.find('config_' .. platform, {
+    path = jdtls_path,
+    type = 'directory',
+    follow = true,
+})[1] or ''
+
+local cache_dir = vim.fn.stdpath 'cache'
+    .. '/jdtls/'
+    .. vim.fs.basename(vim.uv.cwd() or '')
 
 local lombok_path = jdtls_path .. '/lombok.jar'
 
@@ -46,9 +61,7 @@ local config = {
         config_path,
 
         '-data',
-        vim.fn.stdpath 'cache'
-            .. '/jdtls/'
-            .. vim.fn.fnamemodify(vim.fn.getcwd(), ':t'),
+        cache_dir,
     },
 
     root_dir = vim.fs.root(0, { 'mvnw', 'gradlew' }),
@@ -118,17 +131,23 @@ local config = {
     },
 }
 
-local bundles = {
-    vim.fn.glob(
-        java_debug_path
-            .. '/extension/server/com.microsoft.java.debug.plugin-*.jar'
-    ),
-}
+local bundles = vim.fs.find(function(name)
+    return name:match '^com%.microsoft%.java%.debug%.plugin%-.*%.jar$'
+end, {
+    path = java_debug_path .. '/extension/server',
+    type = 'file',
+    follow = true,
+    limit = math.huge,
+})
 
-vim.list_extend(
-    bundles,
-    vim.split(vim.fn.glob(java_test_path .. '/extension/server/*.jar'), '\n')
-)
+vim.list_extend(bundles, (vim.fs.find(function(name)
+    return name:match '%.jar$'
+end, {
+    path = java_test_path .. '/extension/server',
+    type = 'file',
+    follow = true,
+    limit = math.huge,
+})))
 
 config['init_options'] = {
     bundles = bundles,
@@ -144,9 +163,9 @@ vim.keymap.set('v', '<leader>l', function()
         .. esc
         .. 'pA);'
         .. esc
-    return vim.fn.feedkeys(keys, 'n')
+    vim.api.nvim_feedkeys(keys, 'n', false)
 end, {
     desc = 'System.out.println() for text selected in visual mode',
-    buffer = true,
+    buf = 0,
     noremap = true,
 })

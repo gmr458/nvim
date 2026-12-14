@@ -1,4 +1,5 @@
-local tsserver_path = vim.fn.expand '$MASON/packages/typescript-language-server'
+local tsserver_path = (vim.env.MASON or (vim.fn.stdpath 'data' .. '/mason'))
+    .. '/packages/typescript-language-server'
 
 local config = {
     init_options = {

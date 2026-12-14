@@ -1,22 +1,20 @@
 --- @type boolean true when running inside Kitty terminal.
-local running_kitty = os.getenv 'TERM' == 'xterm-kitty'
+local running_kitty = vim.env.TERM == 'xterm-kitty'
 
 vim.keymap.set('n', '<leader>sb', function()
     vim.opt.background = vim.o.background == 'dark' and 'light' or 'dark'
     if running_kitty and vim.g.neovide == nil then
-        local cmd = 'kitten themes --cache-age=-1 '
-            .. 'cold_'
-            .. vim.o.background
-        vim.fn.system(cmd)
+        vim.system({
+            'kitten',
+            'themes',
+            '--cache-age=-1',
+            'cold_' .. vim.o.background,
+        }):wait()
     end
 end, { desc = 'Switch background' })
 
 vim.keymap.set('n', '<leader>sw', function()
-    if vim.o.wrap then
-        vim.cmd 'set nowrap'
-    else
-        vim.cmd 'set wrap'
-    end
+    vim.o.wrap = not vim.o.wrap
 end, { desc = 'Switch wrap' })
 
 vim.keymap.set('n', '<leader>ch', function()

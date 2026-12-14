@@ -3,6 +3,6 @@ local lhs_print = 'yoprint("' .. esc .. 'pA:", ' .. esc .. 'pA)' .. esc
 
 vim.keymap.set('v', '<leader>l', lhs_print, {
     desc = 'print() for text selected in visual mode',
-    buffer = true,
+    buf = 0,
     noremap = true,
 })

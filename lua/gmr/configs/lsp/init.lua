@@ -2,7 +2,7 @@ local M = {}
 
 -- local navic_attach = require('gmr.configs.lsp.navic').attach
 
--- local running_windows = vim.fn.has 'win32' == 1
+-- local running_windows = vim.uv.os_uname().sysname == 'Windows_NT'
 
 --- @param client vim.lsp.Client
 --- @param bufnr integer
@@ -38,7 +38,7 @@ function M.on_attach(client, bufnr)
             mode,
             lhs,
             rhs,
-            { noremap = true, silent = true, buffer = bufnr }
+            { noremap = true, silent = true, buf = bufnr }
         )
     end
 
@@ -49,11 +49,24 @@ function M.on_attach(client, bufnr)
     -- }
 
     keymap('<space>e', vim.diagnostic.open_float)
+    local function jump_diagnostic(count)
+        vim.diagnostic.jump {
+            count = count,
+            on_jump = function(_, bufnr)
+                vim.diagnostic.open_float {
+                    bufnr = bufnr,
+                    scope = 'cursor',
+                    focus = false,
+                }
+            end,
+        }
+    end
+
     keymap('[d', function()
-        vim.diagnostic.jump { count = -1, float = true }
+        jump_diagnostic(-1)
     end)
     keymap(']d', function()
-        vim.diagnostic.jump { count = 1, float = true }
+        jump_diagnostic(1)
     end)
     keymap('<space>q', vim.diagnostic.setloclist)
     keymap('gd', vim.lsp.buf.definition)
@@ -141,14 +154,14 @@ function M.on_attach(client, bufnr)
         vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
             group = augroup,
             desc = 'Highlight references under the cursor',
-            buffer = bufnr,
+            buf = bufnr,
             callback = vim.lsp.buf.document_highlight,
         })
 
         vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
             group = augroup,
             desc = 'Clear highlight references after move cursor',
-            buffer = bufnr,
+            buf = bufnr,
             callback = vim.lsp.buf.clear_references,
         })
     end

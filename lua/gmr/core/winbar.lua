@@ -27,7 +27,7 @@ local winbar_filetype_exclude = {
 
 local function get_filename()
     local filename = vim.fn.expand '%:.'
-    local extension = vim.fn.expand '%:e'
+    local extension = vim.fs.ext(filename)
     local utils = require 'gmr.core.utils'
 
     if not utils.is_nil_or_empty_string(filename) then

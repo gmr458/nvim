@@ -132,16 +132,14 @@ if vim.g.neovide then
     vim.g.neovide_cursor_animation_length = 0.1
     vim.g.neovide_cursor_trail_size = 0.1
 
-    vim.cmd [[
-        " system clipboard
-        nmap <c-c> "+y
-        vmap <c-c> "+y
-        nmap <c-v> "+p
-        inoremap <c-v> <c-r>+
-        cnoremap <c-v> <c-r>+
-        " use <c-r> to insert original character without triggering things like auto-pairs
-        inoremap <c-r> <c-v>
-    ]]
+    vim.keymap.set('n', '<C-c>', '"+y')
+    vim.keymap.set('v', '<C-c>', '"+y')
+    vim.keymap.set('n', '<C-v>', '"+p')
+    vim.keymap.set('i', '<C-v>', '<C-r>+')
+    vim.keymap.set('c', '<C-v>', '<C-r>+')
+    -- use <c-r> to insert original character without triggering things like
+    -- auto-pairs
+    vim.keymap.set('i', '<C-r>', '<C-v>')
 
     -- fzf looks weird without this
     -- vim.fn.setcellwidths { { 0x2002, 0x2002, 2 } }

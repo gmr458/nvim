@@ -8,6 +8,6 @@ local lhs_print = 'yoprintln!("'
 
 vim.keymap.set('v', '<leader>l', lhs_print, {
     desc = 'println!() for text selected in visual mode',
-    buffer = true,
+    buf = 0,
     noremap = true,
 })

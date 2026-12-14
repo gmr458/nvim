@@ -44,7 +44,7 @@ vim.keymap.set('v', 'p', '"_dP', {
 })
 
 vim.keymap.set('n', 'dd', function()
-    if vim.fn.getline('.'):match '^%s*$' then
+    if vim.api.nvim_get_current_line():match '^%s*$' then
         return '"_dd'
     end
     return 'dd'

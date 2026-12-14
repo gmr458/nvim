@@ -15,8 +15,13 @@ function M.nav(hjkl)
             vim.api.nvim_command('wincmd ' .. hjkl)
         end)
     else
-        local cmd = 'kitty @ kitten navigate_kitty.py ' .. direction[hjkl]
-        vim.fn.system(cmd)
+        vim.system({
+            'kitty',
+            '@',
+            'kitten',
+            'navigate_kitty.py',
+            direction[hjkl],
+        }):wait()
     end
 end
 

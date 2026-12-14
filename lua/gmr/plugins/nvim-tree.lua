@@ -98,7 +98,7 @@ return {
             -- },
             renderer = {
                 root_folder_label = function(path)
-                    return vim.fn.fnamemodify(path, ':t')
+                    return vim.fs.basename(path)
                 end,
                 indent_width = 3,
                 special_files = {},

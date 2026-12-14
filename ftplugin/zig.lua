@@ -7,7 +7,7 @@ local lhs_print = 'yostd.debug.print("'
     .. esc
 
 vim.keymap.set('v', '<leader>l', lhs_print, {
-    desc = 'println!() for text selected in visual mode',
-    buffer = true,
+    desc = 'std.debug.print() for text selected in visual mode',
+    buf = 0,
     noremap = true,
 })

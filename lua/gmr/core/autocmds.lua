@@ -6,12 +6,12 @@ vim.api.nvim_create_autocmd('BufReadPost', {
     pattern = { '*' },
     desc = 'When editing a file, always jump to the last known cursor position',
     callback = function()
-        local line = vim.fn.line '\'"'
+        local line = vim.api.nvim_buf_get_mark(0, '"')[1]
         if
             line >= 1
-            and line <= vim.fn.line '$'
+            and line <= vim.api.nvim_buf_line_count(0)
             and vim.bo.filetype ~= 'commit'
-            and vim.fn.index({ 'xxd', 'gitrebase' }, vim.bo.filetype) == -1
+            and not vim.tbl_contains({ 'xxd', 'gitrebase' }, vim.bo.filetype)
         then
             vim.cmd 'normal! g`"'
         end
@@ -57,7 +57,7 @@ vim.api.nvim_create_autocmd('FileType', {
         'spectre_panel',
     },
     callback = function(args)
-        vim.keymap.set('n', 'q', '<cmd>quit<cr>', { buffer = args.buf })
+        vim.keymap.set('n', 'q', '<cmd>quit<cr>', { buf = args.buf })
     end,
 })
 
@@ -68,7 +68,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     ),
     desc = 'Highlight on yank',
     callback = function()
-        vim.highlight.on_yank { higroup = 'Search' }
+        vim.hl.hl_op { higroup = 'Search' }
     end,
 })
 

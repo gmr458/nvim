@@ -1,4 +1,5 @@
-if vim.fn.isdirectory(vim.g.base46_cache) == 0 then
+local base46_cache = vim.uv.fs_stat(vim.g.base46_cache)
+if not base46_cache or base46_cache.type ~= 'directory' then
     require('base46').load_all_highlights()
 end
 

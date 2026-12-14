@@ -1,5 +1,5 @@
 --- @type boolean true when running inside Kitty terminal.
-local running_kitty = os.getenv 'TERM' == 'xterm-kitty'
+local running_kitty = vim.env.TERM == 'xterm-kitty'
 
 local kitty = require 'gmr.configs.kitty'
 

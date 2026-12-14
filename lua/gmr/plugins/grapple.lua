@@ -4,7 +4,7 @@ return {
     config = function()
         require('grapple').setup {
             tag_title = function(scope)
-                return vim.fn.fnamemodify(scope.id, ':t')
+                return vim.fs.basename(scope.id)
             end,
             styles = {
                 custom = function(entity, _)

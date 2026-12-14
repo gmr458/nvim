@@ -37,7 +37,7 @@ end
 
 --- @return string
 local function python_env()
-    local virtual_env = os.getenv 'VIRTUAL_ENV_PROMPT'
+    local virtual_env = vim.env.VIRTUAL_ENV_PROMPT
     if virtual_env == nil then
         return ''
     end
@@ -267,13 +267,16 @@ end
 
 --- @return string
 local function total_lines()
-    local lines = vim.fn.line '$'
+    local lines = vim.api.nvim_buf_line_count(0)
     return string.format('%%#StatusLineMedium#of %s %%*', lines)
 end
 
 --- @param hlgroup string
 local function formatted_filetype(hlgroup)
-    local filetype = vim.bo.filetype or vim.fn.expand('%:e', false)
+    local filetype = vim.bo.filetype
+    if filetype == '' then
+        filetype = vim.fs.ext(vim.api.nvim_buf_get_name(0))
+    end
     return string.format('%%#%s# %s %%*', hlgroup, filetype)
 end
 

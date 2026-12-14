@@ -35,13 +35,13 @@ return {
                         't',
                         '<tab>',
                         '<down>',
-                        { silent = true, buffer = true }
+                        { silent = true, buf = 0 }
                     )
                     vim.keymap.set(
                         't',
                         '<S-tab>',
                         '<up>',
-                        { silent = true, buffer = true }
+                        { silent = true, buf = 0 }
                     )
                 end,
             },

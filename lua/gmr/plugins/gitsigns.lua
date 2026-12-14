@@ -8,7 +8,7 @@ return {
 
                 local function map(mode, l, r, opts)
                     opts = opts or {}
-                    opts.buffer = bufnr
+                    opts.buf = bufnr
                     vim.keymap.set(mode, l, r, opts)
                 end
 
@@ -33,10 +33,16 @@ return {
                 map('n', '<leader>sh', gitsigns.stage_hunk)
                 map('n', '<leader>rh', gitsigns.reset_hunk)
                 map('v', '<leader>sh', function()
-                    gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' }
+                    gitsigns.stage_hunk {
+                        vim.api.nvim_win_get_cursor(0)[1],
+                        vim.fn.line 'v',
+                    }
                 end)
                 map('v', '<leader>rh', function()
-                    gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' }
+                    gitsigns.reset_hunk {
+                        vim.api.nvim_win_get_cursor(0)[1],
+                        vim.fn.line 'v',
+                    }
                 end)
                 map('n', '<leader>ush', gitsigns.undo_stage_hunk)
                 map('n', '<leader>ph', gitsigns.preview_hunk)

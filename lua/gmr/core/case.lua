@@ -193,18 +193,20 @@ end
 --- leading / trailing whitespace per line.
 --- @param converter fun(s: string): string
 function M.convert_visual(converter)
-    local s_pos = vim.fn.getpos '\'<'
-    local e_pos = vim.fn.getpos '\'>'
-    local s_row = s_pos[2] - 1
-    local s_col = s_pos[3] - 1
-    local e_row = e_pos[2] - 1
-    local e_col = e_pos[3]
+    local s_pos = vim.api.nvim_buf_get_mark(0, '<')
+    local e_pos = vim.api.nvim_buf_get_mark(0, '>')
+    local s_row = s_pos[1] - 1
+    local s_col = s_pos[2]
+    local e_row = e_pos[1] - 1
+    local e_col = e_pos[2] + 1
 
     if s_row < 0 or e_row < 0 or s_row > e_row then
         vim.notify('No visual selection', vim.log.levels.WARN)
         return
     end
 
+    -- No native API exposes the last visual mode after the range command
+    -- has already left visual mode.
     local vmode = vim.fn.visualmode()
     if vmode == 'V' then
         -- linewise: convert whole lines
