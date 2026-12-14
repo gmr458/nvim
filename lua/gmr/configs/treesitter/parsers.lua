@@ -13,6 +13,7 @@ function M.install_automatically()
 
     return {
         'astro',
+        'bash',
         'c',
         'c_sharp',
         'caddy',
