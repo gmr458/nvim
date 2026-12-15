@@ -1,20 +1,51 @@
+--- @type boolean true when running inside a Rex terminal.
+local running_rex = vim.env.REX_BLOCK ~= nil
+
 --- @type boolean true when running inside Kitty terminal.
 local running_kitty = vim.env.TERM == 'xterm-kitty'
 
-local kitty = require 'gmr.configs.kitty'
+--- @type { nav: fun(hjkl: 'h'|'j'|'k'|'l') }|nil
+local backend = nil
+if running_rex then
+    backend = require 'gmr.configs.terminal.rex'
+elseif running_kitty then
+    backend = require 'gmr.configs.terminal.kitty'
+end
 
-vim.keymap.set('n', '<C-h>', running_kitty and function()
-    kitty.nav 'h'
-end or '<C-w>h', { desc = 'Move the cursor to the window on the left' })
-vim.keymap.set('n', '<C-j>', running_kitty and function()
-    kitty.nav 'j'
-end or '<C-w>j', { desc = 'Move the cursor to the window below' })
-vim.keymap.set('n', '<C-k>', running_kitty and function()
-    kitty.nav 'k'
-end or '<C-w>k', { desc = 'Move the cursor to the window above' })
-vim.keymap.set('n', '<C-l>', running_kitty and function()
-    kitty.nav 'l'
-end or '<C-w>l', { desc = 'Move the cursor to the window on the right' })
+--- @param hjkl 'h'|'j'|'k'|'l'
+local function nav_rhs(hjkl)
+    if backend then
+        return function()
+            backend.nav(hjkl)
+        end
+    end
+    return '<C-w>' .. hjkl
+end
+
+vim.keymap.set(
+    'n',
+    '<C-h>',
+    nav_rhs 'h',
+    { desc = 'Move the cursor to the window on the left' }
+)
+vim.keymap.set(
+    'n',
+    '<C-j>',
+    nav_rhs 'j',
+    { desc = 'Move the cursor to the window below' }
+)
+vim.keymap.set(
+    'n',
+    '<C-k>',
+    nav_rhs 'k',
+    { desc = 'Move the cursor to the window above' }
+)
+vim.keymap.set(
+    'n',
+    '<C-l>',
+    nav_rhs 'l',
+    { desc = 'Move the cursor to the window right' }
+)
 
 vim.keymap.set(
     'n',
